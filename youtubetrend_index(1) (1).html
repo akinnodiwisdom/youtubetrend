@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discover YouTube trends and turn ideas into better videos with YouTubeTrend.">
+  <title>YouTubeTrend — Discover What's Next</title>
+  <style>
+    :root{--bg:#090b10;--panel:#11151e;--panel2:#171d28;--text:#f5f7fb;--muted:#9ba6b7;--red:#ff3038;--line:#252d3a;--blue:#8ab4ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#2a1119 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.7px}.play{width:34px;height:25px;border-radius:8px;background:var(--red);display:grid;place-items:center}.play:after{content:"";border-left:10px solid white;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+    .brand span:last-child{color:#fff}.brand em{font-style:normal;color:var(--red)}.navlinks{display:flex;gap:25px;color:var(--muted);font-size:13px}.navlinks a:hover{color:#fff}.pill{border:1px solid #3b4555;border-radius:999px;padding:9px 15px;font-size:12px;color:#fff}
+    .hero{padding:82px 0 58px;text-align:center}.eyebrow{color:#ff777d;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,70px);line-height:1.05;letter-spacing:-3px;margin:17px auto;max-width:800px}.hero h1 span{color:var(--red)}.hero p{max-width:620px;margin:0 auto;color:var(--muted);font-size:16px}.hero-actions{display:flex;justify-content:center;gap:12px;margin-top:29px;flex-wrap:wrap}.btn{border:0;border-radius:10px;background:var(--red);color:white;padding:13px 20px;font-weight:750;font-size:13px;cursor:pointer}.btn.secondary{background:#1b2230;border:1px solid #303a49}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:36px 0 17px}.section-head h2{font-size:22px;margin:0;letter-spacing:-.5px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(145deg,#151b26,#10141c);border:1px solid var(--line);border-radius:16px;padding:22px;min-height:190px}.card .ico{width:39px;height:39px;border-radius:11px;background:#29171d;color:#ff6269;display:grid;place-items:center;font-size:19px}.card h3{margin:17px 0 6px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:13px}.card a{display:inline-block;margin-top:17px;color:#ff777d;font-size:12px;font-weight:700}
+    .studio{margin:48px 0;background:linear-gradient(135deg,#171d29,#10141d);border:1px solid #303847;border-radius:20px;padding:26px}.studio-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.studio h2{margin:0;font-size:24px}.studio-top p{color:var(--muted);font-size:13px;margin:5px 0 0}.tag{font-size:10px;color:#ff9ba0;border:1px solid #71343a;border-radius:999px;padding:6px 10px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.field label{display:block;color:#c5ccd7;font-size:12px;margin-bottom:7px}.field input,.field select{width:100%;background:#0b0f16;border:1px solid #303a49;border-radius:9px;padding:12px;color:#fff;font:inherit;font-size:13px;outline:none}.field input:focus,.field select:focus{border-color:#ff6269}.generate{margin-top:17px}.notice{color:var(--muted);font-size:12px;margin:12px 0 0}.result{display:none;margin-top:18px;padding:15px;background:#0b1018;border:1px solid #303a49;border-radius:10px;color:#cbd4e1;font-size:13px}.result strong{color:#fff}.footer{border-top:1px solid var(--line);padding:25px 0 35px;color:#7f8a9b;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:700px){.navlinks{display:none}.hero{padding:62px 0 42px}.hero h1{letter-spacing:-1.8px}.cards{grid-template-columns:1fr}.card{min-height:unset}.studio{padding:19px}.formgrid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="#"><span class="play"></span><span>YouTube<em>Trend</em></span></a>
+    <nav class="navlinks"><a href="#radar">Trend Radar</a><a href="#studio">AI Studio</a><a href="#hashtags">Hashtag Lab</a></nav>
+    <a class="pill" href="#studio">Creator workspace ↗</a>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Your next video starts here</div>
+      <h1>Discover what's next<br>on <span>YouTube.</span></h1>
+      <p>Find promising content directions, shape stronger ideas and build your next video package — all in one creator workspace.</p>
+      <div class="hero-actions"><a class="btn" href="#studio">Explore AI Studio</a><a class="btn secondary" href="#radar">Explore the platform</a></div>
+    </section>
+    <section id="radar">
+      <div class="section-head"><div><h2>Your creator workspace</h2><p>Research, plan and package your next upload.</p></div></div>
+      <div class="cards">
+        <article class="card"><div class="ico">◉</div><h3>Trend Radar</h3><p>Explore topic signals and content opportunities across different niches.</p><a href="#studio">Explore topics →</a></article>
+        <article class="card"><div class="ico">✦</div><h3>Trend AI Studio</h3><p>Turn a video idea into titles, hooks, scripts and a practical production plan.</p><a href="#studio">Open AI Studio →</a></article>
+        <article class="card" id="hashtags"><div class="ico">#</div><h3>Hashtag Lab</h3><p>Prepare relevant hashtag ideas to support your video's discovery.</p><a href="#studio">Create a package →</a></article>
+      </div>
+    </section>
+    <section class="studio" id="studio">
+      <div class="studio-top"><div><h2>Trend AI Studio</h2><p>Build a complete video package from one topic.</p></div><span class="tag">AI WORKSPACE</span></div>
+      <div class="formgrid">
+        <div class="field"><label for="niche">Niche</label><select id="niche"><option>All niches</option><option>Entertainment</option><option>Technology</option><option>Football & sports</option><option>Education & facts</option><option>Business</option><option>Gaming</option><option>Lifestyle</option></select></div>
+        <div class="field"><label for="format">Video format</label><select id="format"><option>Both formats</option><option>YouTube Shorts</option><option>Long-form video</option></select></div>
+        <div class="field"><label for="goal">Package goal</label><select id="goal"><option>Complete video package</option><option>Topic ideas only</option><option>Titles and hooks</option><option>Script and scene plan</option></select></div>
+        <div class="field"><label for="topic">Your topic (optional)</label><input id="topic" placeholder="e.g. Why do we experience déjà vu?"></div>
+      </div>
+      <button class="btn generate" id="generate">Generate video package</button>
+      <p class="notice">Preview interface: AI generation will become active after the secure AI service is connected.</p>
+      <div class="result" id="result"><strong>You're ready for the next step.</strong><br>This workspace is set up. We'll connect a secure AI backend next so it can generate real ideas, titles, hooks, scripts, scene plans, descriptions and hashtags.</div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>© 2026 YouTubeTrend. Built for creators.</span><span>Independent project. Not affiliated with YouTube or Google.</span></footer>
+  <script>
+    document.getElementById('generate').addEventListener('click',function(){
+      const box=document.getElementById('result'); box.style.display='block';
+      box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  </script>
+</body>
+</html>
