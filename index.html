@@ -58,5 +58,48 @@
       box.scrollIntoView({behavior:'smooth',block:'nearest'});
     });
   </script>
+<script>
+document.getElementById("generate").addEventListener("click", async function() {
+  const box = document.getElementById("result");
+  const button = this;
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+
+  box.style.display = "block";
+  box.textContent = "Preparing your video package...";
+
+  try {
+    const response = await fetch(
+      "https://youtubetrend-ai.wisdomakinnodi.workers.dev/",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          topic: document.getElementById("topic").value,
+          niche: document.getElementById("niche").value,
+          format: document.getElementById("format").value,
+          goal: document.getElementById("goal").value
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Generation failed.");
+    }
+
+    box.textContent = data.package;
+    box.style.whiteSpace = "pre-wrap";
+
+  } catch (error) {
+    box.textContent = "Error: " + error.message;
+  }
+
+  button.disabled = false;
+  button.textContent = "Generate video package";
+});
+</script>
 </body>
 </html>
