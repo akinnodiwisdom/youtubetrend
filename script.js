@@ -1,289 +1,176 @@
 
-const trendingTopics = [
-  "Why football clubs are changing their tactics",
-  "The gaming challenge taking over the internet",
-  "AI tools changing how people work",
-  "The biggest football rivalries explained",
-  "Why this comedy trend is going viral",
-  "The future of smartphones",
-  "How creators grow on YouTube",
-  "The music artists dominating the charts",
-  "Unexpected football moments",
-  "The technology that could change gaming"
-];
+const $ = (id) => document.getElementById(id);
 
-const demoPackages = {
-  Football: {
-    titles: [
-      "Football Just Changed Forever",
-      "Nobody Expected This From Football",
-      "The Truth Behind Modern Football",
-      "This Is Why Fans Are Shocked",
-      "Football's Biggest Turning Point"
-    ],
-    thumbnail: "THE GAME CHANGED",
-    image: "A dramatic football stadium, a player in silhouette, bright red lighting and yellow headline text.",
-    colors: "Red, yellow and black",
-    hook: "Everyone thought they knew how football worked. Then something happened that changed the conversation.",
-    outline: [
-      "Introduce the big football question.",
-      "Explain the background and key events.",
-      "Show the most surprising moment.",
-      "Explain why fans are talking about it.",
-      "End with a strong question for viewers."
-    ],
-    description: "Football is always changing. In this video, we explore the story, the key moments and why fans are paying attention.",
-    hashtags: "#Football #Soccer #FootballNews #YouTube",
-    pinned: "What do you think? Tell us your opinion below.",
-    shorts: "Turn the most surprising moment into a 30-second fast-paced story."
-  },
-  Gaming: {
-    titles: [
-      "This Gaming Challenge Is Insane",
-      "Gamers Were Not Ready For This",
-      "The Gaming World Is Changing",
-      "Nobody Saw This Coming",
-      "This Could Change Gaming Forever"
-    ],
-    thumbnail: "GAMING GOT CRAZY",
-    image: "A dramatic gaming setup with a glowing screen, red neon lights and yellow text.",
-    colors: "Red, yellow and dark purple",
-    hook: "Imagine entering a game thinking it will be easy, only to discover something nobody prepared you for.",
-    outline: [
-      "Introduce the game or challenge.",
-      "Explain the rules and expectations.",
-      "Reveal the unexpected twist.",
-      "Show the biggest moment.",
-      "Finish with a viewer question."
-    ],
-    description: "Today we're exploring a gaming challenge and the unexpected moments that make gaming entertaining.",
-    hashtags: "#Gaming #Gamer #GamingCommunity #YouTube",
-    pinned: "Would you attempt this challenge? Let us know!",
-    shorts: "Cut the biggest unexpected moment into a quick 30-second Short."
-  }
+const nicheEl = $("niche");
+const topicEl = $("topic");
+const generateBtn = $("generate");
+const resultsEl = $("results");
+const cardsEl = $("resultCards");
+const loadingEl = $("loading");
+
+const today = new Date().toISOString().slice(0, 10);
+const usageKey = "trendtube_usage_" + today;
+
+let usage = Number(localStorage.getItem(usageKey) || 0);
+
+const ideaBank = {
+  Football: [
+    ["The football moment nobody expected", "This changed the game completely...", "football, soccer, footballnews, footballshorts"],
+    ["The biggest mistake in football history", "One decision changed everything...", "footballfacts, soccer, footballstories"],
+    ["When an underdog shocked the world", "Nobody thought they could win...", "footballhistory, underdog, soccer"],
+    ["The match that fans will never forget", "This game had everything...", "football, matchday, footballshorts"],
+    ["A football record that sounds impossible", "You probably didn't know this...", "footballrecords, footballfacts, soccer"]
+  ],
+  Gaming: [
+    ["The gaming secret most players miss", "Wait until you discover this...", "gaming, gamingshorts, gamer"],
+    ["The game challenge that seems impossible", "Almost nobody can complete this...", "gamingchallenge, gameplay, gaming"],
+    ["A gaming moment that shocked everyone", "Nobody expected this to happen...", "gamingmoments, gamer, shorts"]
+  ],
+  Comedy: [
+    ["The most unexpected everyday situation", "You won't see the ending coming...", "comedy, funnyvideos, shorts"],
+    ["When everything goes completely wrong", "This is too relatable...", "funny, comedyshorts, relatable"],
+    ["Things that only happen to you", "Why does this always happen?", "comedy, relatable, funny"]
+  ],
+  General: [
+    ["A surprising fact most people don't know", "You might find this hard to believe...", "facts, interestingfacts, shorts"],
+    ["The mystery that still confuses people", "The answer is stranger than you think...", "mystery, facts, curiosity"],
+    ["Something ordinary with an unusual story", "There is more to this than you think...", "didyouknow, facts, learning"]
+  ]
 };
 
-const fallbackPackage = {
-  titles: [
-    "Nobody Expected This",
-    "The Truth Everyone Missed",
-    "This Changes Everything",
-    "You Need To See This",
-    "The Story Behind The Trend"
-  ],
-  thumbnail: "WHAT HAPPENED?",
-  image: "A bold close-up image related to the selected topic with dramatic lighting.",
-  colors: "Red, yellow and black",
-  hook: "What if everything you thought you knew about this topic was wrong? Here's what happened.",
-  outline: [
-    "Introduce the topic.",
-    "Explain the background.",
-    "Reveal the main discovery.",
-    "Explore why it matters.",
-    "End with a question."
-  ],
-  description: "Discover the story behind this topic, the important details and why people are talking about it.",
-  hashtags: "#Trending #YouTube #Creator #Explore",
-  pinned: "What is your opinion? Share it in the comments.",
-  shorts: "Create a quick version highlighting the biggest surprise."
-};
-
-const $ = id => document.getElementById(id);
-
-const results = $("results");
-const loading = $("loading");
-const packageContent = $("packageContent");
-const resultCards = $("resultCards");
-const topicInput = $("topic");
-const generateButton = $("generate");
-
-document.querySelectorAll('input[name="topicMode"]').forEach(input => {
-  input.addEventListener("change", () => {
-    const ownTopic = document.querySelector(
-      'input[name="topicMode"]:checked'
-    ).value === "own";
-
-    topicInput.hidden = !ownTopic;
-    topicInput.required = ownTopic;
-
-    if (ownTopic) topicInput.focus();
-  });
-});
-
-function createPackage(topic, niche, country) {
-  const source = demoPackages[niche] || fallbackPackage;
-
-  const titles = source.titles.map((title, index) =>
-    `${title} — ${[94, 91, 88, 85, 82][index]}/100`
-  );
-
-  return {
-    topic,
-    niche,
-    country,
-    score: 87,
-    titles,
-    thumbnail: source.thumbnail,
-    image: source.image,
-    colors: source.colors,
-    hook: source.hook,
-    outline: source.outline,
-    description: source.description,
-    hashtags: source.hashtags,
-    pinned: source.pinned,
-    shorts: source.shorts
-  };
+function getPlan() {
+  const selector = $("plan") || document.querySelector('[name="plan"]');
+  return selector && selector.value.toLowerCase().includes("plus")
+    ? "plus"
+    : "free";
 }
 
-function renderCard(title, content, id) {
-  const card = document.createElement("article");
-  card.className = "result-card";
+function getLimit() {
+  return getPlan() === "plus" ? 5 : 2;
+}
 
-  const heading = document.createElement("h3");
-  heading.textContent = title;
+function getIdeasPerGeneration() {
+  return getPlan() === "plus" ? 7 : 2;
+}
 
-  const body = document.createElement("div");
+function updateUsage() {
+  let usageDisplay = $("usageDisplay");
 
-  if (Array.isArray(content)) {
-    const list = document.createElement("ol");
-    content.forEach(item => {
-      const li = document.createElement("li");
-      li.textContent = item;
-      list.appendChild(li);
+  if (!usageDisplay) {
+    usageDisplay = document.createElement("p");
+    usageDisplay.id = "usageDisplay";
+    usageDisplay.style.cssText =
+      "text-align:center;color:#f4c542;font-size:14px;margin:14px 0;";
+    generateBtn.insertAdjacentElement("afterend", usageDisplay);
+  }
+
+  usageDisplay.textContent =
+    `${usage} of ${getLimit()} generations used today`;
+}
+
+function makeIdeas(count) {
+  const niche = nicheEl?.value || "General";
+  const bank = ideaBank[niche] || ideaBank.General;
+  const requestedTopic = topicEl?.value.trim();
+
+  const shuffled = [...bank].sort(() => Math.random() - 0.5);
+  const ideas = [];
+
+  for (let i = 0; i < count; i++) {
+    const item = shuffled[i % shuffled.length];
+    const topic = requestedTopic
+      ? `${requestedTopic}: ${item[0]}`
+      : item[0];
+
+    ideas.push({
+      topic,
+      hook: item[1],
+      caption: `${topic}. Watch till the end and tell us what you think!`,
+      hashtags: "#" + item[2].split(",").join(" #")
     });
-    body.appendChild(list);
-  } else {
-    const paragraph = document.createElement("p");
-    paragraph.textContent = content;
-    body.appendChild(paragraph);
   }
 
-  const button = document.createElement("button");
-  button.textContent = "Copy";
+  return ideas;
+}
 
-  button.addEventListener("click", async () => {
-    await copyText(contentToText(content));
-    button.textContent = "Copied!";
-    setTimeout(() => button.textContent = "Copy", 1500);
+function renderIdeas(ideas) {
+  cardsEl.innerHTML = "";
+
+  ideas.forEach((idea, index) => {
+    const card = document.createElement("article");
+    card.style.cssText =
+      "background:#171717;border:1px solid #383838;border-radius:14px;padding:17px;margin:14px 0;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = `IDEA ${index + 1}: ${idea.topic}`;
+    heading.style.color = "#ffca28";
+
+    const content = document.createElement("div");
+    content.style.cssText = "color:white;line-height:1.6;";
+
+    const hook = document.createElement("p");
+    hook.innerHTML = "<strong>HOOK</strong><br>";
+    hook.append(document.createTextNode(idea.hook));
+
+    const caption = document.createElement("p");
+    caption.innerHTML = "<strong>CAPTION</strong><br>";
+    caption.append(document.createTextNode(idea.caption));
+
+    const hashtags = document.createElement("p");
+    hashtags.innerHTML = "<strong>HASHTAGS</strong><br>";
+    hashtags.append(document.createTextNode(idea.hashtags));
+
+    content.append(hook, caption, hashtags);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.textContent = "Copy this idea";
+    copyBtn.style.cssText =
+      "background:#ffca28;color:#111;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;margin-top:8px;";
+
+    copyBtn.addEventListener("click", async () => {
+      const text = `${idea.topic}\n\nHOOK:\n${idea.hook}\n\nCAPTION:\n${idea.caption}\n\nHASHTAGS:\n${idea.hashtags}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied!";
+      } catch {
+        copyBtn.textContent = "Copy unavailable";
+      }
+    });
+
+    card.append(heading, content, copyBtn);
+    cardsEl.appendChild(card);
   });
 
-  card.append(heading, body, button);
-  return card;
+  if (resultsEl) resultsEl.style.display = "block";
 }
 
-function contentToText(content) {
-  return Array.isArray(content)
-    ? content.map((item, index) => `${index + 1}. ${item}`).join("\n")
-    : content;
-}
+generateBtn.addEventListener("click", () => {
+  updateUsage();
 
-function renderPackage(data) {
-  $("score").textContent = data.score;
-  resultCards.replaceChildren();
-
-  const cards = [
-    ["5 VIRAL TITLES", data.titles],
-    ["THUMBNAIL IDEA", `${data.thumbnail}\n\n${data.image}\n\nColours: ${data.colors}`],
-    ["HOOK — FIRST 5 SECONDS", data.hook],
-    ["SCRIPT OUTLINE", data.outline],
-    ["DESCRIPTION", data.description],
-    ["HASHTAGS", data.hashtags],
-    ["PINNED COMMENT", data.pinned],
-    ["SHORTS VERSION", data.shorts]
-  ];
-
-  cards.forEach(([title, content]) => {
-    resultCards.appendChild(renderCard(title, content));
-  });
-
-  $("copyAll").onclick = async () => {
-    const all = [
-      `TOPIC: ${data.topic}`,
-      `NICHE: ${data.niche}`,
-      `COUNTRY: ${data.country}`,
-      `TREND SCORE: ${data.score}/100`,
-      ...cards.map(([title, content]) =>
-        `\n${title}\n${contentToText(content)}`
-      )
-    ].join("\n");
-
-    await copyText(all);
-    $("copyAll").textContent = "Copied successfully!";
-    setTimeout(() => {
-      $("copyAll").textContent = "Copy All Package";
-    }, 1800);
-  };
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand("copy");
-    area.remove();
-  }
-}
-
-async function generatePackage() {
-  const niche = $("niche").value;
-  const country = $("country").value;
-  const mode = document.querySelector(
-    'input[name="topicMode"]:checked'
-  ).value;
-
-  const topic = mode === "own"
-    ? topicInput.value.trim()
-    : trendingTopics[Math.floor(Math.random() * trendingTopics.length)];
-
-  if (mode === "own" && !topic) {
-    alert("Please enter your video topic first.");
+  if (usage >= getLimit()) {
+    alert(
+      getPlan() === "plus"
+        ? "You've used all your generations for today. Your limit resets tomorrow."
+        : "You've used your 2 free generations for today. TrendTube Plus offers 5 generations daily."
+    );
     return;
   }
 
-  results.hidden = false;
-  loading.hidden = false;
-  packageContent.hidden = true;
-  generateButton.disabled = true;
-  generateButton.textContent = "Generating...";
+  if (loadingEl) loadingEl.style.display = "block";
+  generateBtn.disabled = true;
 
-  results.scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => {
+    const ideas = makeIdeas(getIdeasPerGeneration());
 
-  try {
-    // DEMO MODE:
-    // Replace this mock with fetch("/api/generate") later.
-    await new Promise(resolve => setTimeout(resolve, 1800));
+    usage++;
+    localStorage.setItem(usageKey, String(usage));
 
-    const data = createPackage(topic, niche, country);
+    renderIdeas(ideas);
+    updateUsage();
 
-    renderPackage(data);
-    loading.hidden = true;
-    packageContent.hidden = false;
-  } catch (error) {
-    loading.hidden = true;
-    alert("Something went wrong. Please try again.");
-  } finally {
-    generateButton.disabled = false;
-    generateButton.innerHTML = 'Generate My Package <span>→</span>';
-  }
-}
-
-generateButton.addEventListener("click", generatePackage);
-
-trendingTopics.forEach((topic, index) => {
-  const item = document.createElement("article");
-  item.className = "trend-item";
-
-  const rank = document.createElement("span");
-  rank.className = "rank";
-  rank.textContent = String(index + 1).padStart(2, "0");
-
-  const text = document.createElement("p");
-  text.textContent = topic;
-
-  item.append(rank, text);
-  $("trendingList").appendChild(item);
+    if (loadingEl) loadingEl.style.display = "none";
+    generateBtn.disabled = false;
+  }, 900);
 });
+
+updateUsage();
