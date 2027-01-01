@@ -327,50 +327,85 @@
 
 </main>
 
+
 <div class="account-modal hidden" id="accountModal">
   <div class="account-box">
     <button class="close-btn" data-close-modal="accountModal" aria-label="Close">✕</button>
+
     <div class="account-brand"><span>▶</span> TrendTube</div>
     <span class="eyebrow">YOUR CREATOR JOURNEY</span>
+
     <h2>Welcome to <span>TrendTube.</span></h2>
-    <p class="account-description">Sign in or create an account to access your creator space.</p>
+
+    <p class="account-description">
+      Sign in or create an account to access your creator space.
+    </p>
+
     <div class="account-tabs">
       <button type="button" class="account-tab active" id="loginTab">Login</button>
       <button type="button" class="account-tab" id="signupTab">Sign Up</button>
     </div>
+
     <form id="loginForm">
       <label for="loginEmail">Email address</label>
       <input id="loginEmail" type="email" placeholder="Enter your email" required>
+
       <label for="loginPassword">Password</label>
       <input id="loginPassword" type="password" placeholder="Enter your password" required>
-      <button type="submit" class="account-submit">Login to TrendTube →</button>
+
+      <button type="submit" class="account-submit">
+        Login to TrendTube →
+      </button>
+
+      <button type="button" id="resetPasswordBtn">
+        Forgot password?
+      </button>
     </form>
+
     <form id="signupForm" class="hidden">
       <label for="signupName">Your name</label>
       <input id="signupName" type="text" placeholder="Enter your name" required>
+
       <label for="signupEmail">Email address</label>
       <input id="signupEmail" type="email" placeholder="Enter your email" required>
+
       <label for="signupPassword">Create password</label>
-      <input id="signupPassword" type="password" placeholder="Create a password" required>
-      <button type="submit" class="account-submit">Create My Account →</button>
+      <input id="signupPassword" type="password" placeholder="Create a password" minlength="6" required>
+
+      <button type="submit" class="account-submit">
+        Create My Account →
+      </button>
     </form>
-    <p class="account-note" id="accountStatus">Account authentication will be connected in the next development stage.</p>
+
+    <p class="account-note" id="accountStatus">
+      Sign in or create your TrendTube account.
+    </p>
   </div>
 </div>
 
 <footer>
   <a href="#home" class="brand footer-brand">Trend<span>Tube</span></a>
+
   <p>Discover trends. Create what's next.</p>
+
   <div class="footer-links">
     <a href="#home">Home</a>
     <a href="#studio">AI Studio</a>
     <a href="#advertise">Advertise</a>
     <a href="#support">Customer Support</a>
   </div>
-  <a href="mailto:trendtubeyoutube@gmail.com">trendtubeyoutube@gmail.com</a>
+
+  <a href="mailto:trendtubeyoutube@gmail.com">
+    trendtubeyoutube@gmail.com
+  </a>
+
+  <button type="button" data-logout style="display:none;">
+    Log Out
+  </button>
+
   <small>© 2027 TrendTube. All rights reserved.</small>
 </footer>
 
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
