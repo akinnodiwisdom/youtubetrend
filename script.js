@@ -1,31 +1,14 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  updateProfile
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+/* SUPABASE CONFIGURATION */
 
-/* FIREBASE CONFIGURATION */
+const SUPABASE_URL = "https://qmgiwhdbjrcccshfxiua.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xr57gT0WL-5z4wQxD9qefA_SO8rfUY4";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBOHx5DqJT2Ga0EX3hsZpADi_QZUkdyO9A",
-  authDomain: "trendtube-55055.firebaseapp.com",
-  projectId: "trendtube-55055",
-  storageBucket: "trendtube-55055.firebasestorage.app",
-  messagingSenderId: "557568839697",
-  appId: "1:557568839697:web:b2f80070d09e09ed2de1b0"
-};
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let generationCount = 0;
 let lastTopics = [];
@@ -34,6 +17,61 @@ let selectedVideoIdea = "";
 const FREE_LIMIT = 2;
 const PLUS_LIMIT = 7;
 const SUPPORT_EMAIL = "trendtubeyoutube@gmail.com";
+
+/* GENERAL HELPERS */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function setStatus(message) {
+  const status = $("accountStatus");
+  if (status) status.textContent = message;
+}
+
+function getErrorMessage(error) {
+  const message = error?.message || "";
+
+  if (message.includes("already registered")) {
+    return "This email already has an account. Please log in.";
+  }
+
+  if (message.includes("Invalid login credentials")) {
+    return "Incorrect email or password.";
+  }
+
+  if (message.includes("Password should be")) {
+    return "Your password must contain at least 6 characters.";
+  }
+
+  if (message.includes("Unable to validate email")) {
+    return "Please enter a valid email address.";
+  }
+
+  if (message.includes("Email not confirmed")) {
+    return "Please confirm your email before logging in.";
+  }
+
+  return message || "Something went wrong. Please try again.";
+}
+
+function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Copied successfully!"))
+      .catch(() => alert("Copy is unavailable in this browser."));
+  } else {
+    alert("Copy is unavailable in this browser.");
+  }
+}
+
+/* COUNTRY AND NICHE SELECTORS */
 
 const countries = [
 "Afghanistan","Albania","Algeria","Andorra","Angola","Argentina",
@@ -101,52 +139,6 @@ const niches = [
 "Horror","Survival","DIY and Crafts","Gardening","Agriculture",
 "Product Reviews","ASMR","Kids and Family","Other / Custom Niche"
 ];
-
-/* GENERAL HELPERS */
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[char]));
-}
-
-function setStatus(message) {
-  const status = $("accountStatus");
-  if (status) status.textContent = message;
-}
-
-function getFirebaseError(error) {
-  const messages = {
-    "auth/email-already-in-use": "This email already has an account. Please log in.",
-    "auth/invalid-email": "Please enter a valid email address.",
-    "auth/weak-password": "Your password must contain at least 6 characters.",
-    "auth/invalid-credential": "Incorrect email or password.",
-    "auth/user-not-found": "No account was found with this email.",
-    "auth/wrong-password": "Incorrect password. Please try again.",
-    "auth/too-many-requests": "Too many attempts. Please try again later.",
-    "auth/network-request-failed": "Network error. Check your internet connection.",
-    "auth/user-disabled": "This account has been disabled.",
-    "auth/missing-email": "Please enter your email address first."
-  };
-
-  return messages[error.code] || error.message || "Something went wrong. Please try again.";
-}
-
-function copyText(text) {
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(() => alert("Copied successfully!"))
-      .catch(() => alert("Copy is unavailable in this browser."));
-  } else {
-    alert("Copy is unavailable in this browser.");
-  }
-}
-
-/* COUNTRY AND NICHE SELECTORS */
 
 function setupSelectors() {
   const countrySelect = $("countrySelect");
@@ -279,11 +271,7 @@ function renderTopics(topics) {
       <p><strong>Hook:</strong> ${escapeHTML(topic.hook)}</p>
       <p><strong>Caption:</strong> ${escapeHTML(topic.caption)}</p>
       <p><strong>Hashtags:</strong> ${escapeHTML(topic.hashtags)}</p>
-
-      <button class="copy-btn" data-copy-topic="${index}">
-        Copy topic
-      </button>
-
+      <button class="copy-btn" data-copy-topic="${index}">Copy topic</button>
       <button class="use-idea-btn" data-use-topic="${index}">
         Use this idea for hashtags
       </button>
@@ -485,6 +473,8 @@ function showSignupForm() {
   setStatus("");
 }
 
+/* SIGN UP */
+
 async function registerUser(event) {
   event.preventDefault();
 
@@ -505,31 +495,42 @@ async function registerUser(event) {
   const button = $("signupForm")?.querySelector('[type="submit"]');
 
   if (button) button.disabled = true;
+
   setStatus("Creating your TrendTube account...");
 
   try {
-    const credential = await createUserWithEmailAndPassword(
-      auth,
+    const { data, error } = await supabase.auth.signUp({
       email,
-      password
-    );
-
-    await updateProfile(credential.user, {
-      displayName: name
+      password,
+      options: {
+        data: {
+          full_name: name
+        }
+      }
     });
 
-    setStatus("Your account has been created successfully!");
+    if (error) throw error;
 
     $("signupForm")?.reset();
 
-    setTimeout(() => closeModal("accountModal"), 1200);
+    if (data.session) {
+      setStatus("Your account has been created successfully!");
+
+      setTimeout(() => {
+        closeModal("accountModal");
+      }, 1200);
+    } else {
+      setStatus("Account created! Please check your email and confirm your account before logging in.");
+    }
 
   } catch (error) {
-    setStatus(getFirebaseError(error));
+    setStatus(getErrorMessage(error));
   } finally {
     if (button) button.disabled = false;
   }
 }
+
+/* LOGIN */
 
 async function loginUser(event) {
   event.preventDefault();
@@ -545,23 +546,33 @@ async function loginUser(event) {
   const button = $("loginForm")?.querySelector('[type="submit"]');
 
   if (button) button.disabled = true;
+
   setStatus("Logging you in...");
 
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
 
     setStatus("Login successful! Welcome to TrendTube.");
 
     $("loginForm")?.reset();
 
-    setTimeout(() => closeModal("accountModal"), 1000);
+    setTimeout(() => {
+      closeModal("accountModal");
+    }, 1000);
 
   } catch (error) {
-    setStatus(getFirebaseError(error));
+    setStatus(getErrorMessage(error));
   } finally {
     if (button) button.disabled = false;
   }
 }
+
+/* PASSWORD RESET */
 
 async function resetPassword() {
   const email = $("loginEmail")?.value.trim();
@@ -574,20 +585,58 @@ async function resetPassword() {
   setStatus("Sending password reset email...");
 
   try {
-    await sendPasswordResetEmail(auth, email);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
     setStatus("Password reset email sent. Check your inbox.");
+
   } catch (error) {
-    setStatus(getFirebaseError(error));
+    setStatus(getErrorMessage(error));
   }
 }
 
+/* LOGOUT */
+
 async function logoutUser() {
   try {
-    await signOut(auth);
+    const { error } = await supabase.auth.signOut();
+
+    if (error) throw error;
+
     alert("You have logged out successfully.");
+
   } catch (error) {
-    alert(getFirebaseError(error));
+    alert(getErrorMessage(error));
   }
+}
+
+/* ACCOUNT DISPLAY */
+
+function updateAccountInterface(user) {
+  window.trendTubeUser = user || null;
+
+  document.querySelectorAll("[data-auth-user]").forEach(element => {
+    element.textContent = user
+      ? (user.user_metadata?.full_name || user.email)
+      : "Guest";
+  });
+
+  document.querySelectorAll("[data-logout]").forEach(button => {
+    button.style.display = user ? "" : "none";
+  });
+
+  document.querySelectorAll("[data-login-required]").forEach(element => {
+    element.style.display = user ? "none" : "";
+  });
+
+  document.querySelectorAll("[data-open-modal]").forEach(button => {
+    if (button.dataset.openModal === "accountModal") {
+      button.style.display = user ? "none" : "";
+    }
+  });
 }
 
 function setupAccountForms() {
@@ -603,28 +652,14 @@ function setupAccountForms() {
     button.addEventListener("click", logoutUser);
   });
 
-  onAuthStateChanged(auth, user => {
-    window.trendTubeUser = user || null;
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (!error) {
+      updateAccountInterface(data.session?.user || null);
+    }
+  });
 
-    document.querySelectorAll("[data-auth-user]").forEach(element => {
-      element.textContent = user
-        ? (user.displayName || user.email)
-        : "Guest";
-    });
-
-    document.querySelectorAll("[data-logout]").forEach(button => {
-      button.style.display = user ? "" : "none";
-    });
-
-    document.querySelectorAll("[data-login-required]").forEach(element => {
-      element.style.display = user ? "none" : "";
-    });
-
-    document.querySelectorAll("[data-open-modal]").forEach(button => {
-      if (button.dataset.openModal === "accountModal") {
-        button.style.display = user ? "none" : "";
-      }
-    });
+  supabase.auth.onAuthStateChange((_event, session) => {
+    updateAccountInterface(session?.user || null);
   });
 }
 
@@ -681,10 +716,4 @@ function setupAdvertForm() {
     const duration = $("advertDuration")?.value.trim();
     const link = $("advertLink")?.value.trim();
 
-    if (!business || !email || !description) {
-      alert("Please complete the required advertising fields.");
-      return;
-    }
-
-    const body =
-      `TrendTube Ad
+    if (!business || !emai
