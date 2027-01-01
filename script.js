@@ -1,3 +1,30 @@
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBOHx5DqJT2Ga0EX3hsZpADi_QZUkdyO9A",
+  authDomain: "trendtube-55055.firebaseapp.com",
+  projectId: "trendtube-55055",
+  storageBucket: "trendtube-55055.firebasestorage.app",
+  messagingSenderId: "557568839697",
+  appId: "1:557568839697:web:b2f80070d09e09ed2de1b0"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+
 const $ = (id) => document.getElementById(id);
 
 let generationCount = 0;
@@ -75,6 +102,8 @@ const niches = [
 "Product Reviews","ASMR","Kids and Family","Other / Custom Niche"
 ];
 
+/* GENERAL HELPERS */
+
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -84,6 +113,40 @@ function escapeHTML(value) {
     "'":"&#39;"
   }[char]));
 }
+
+function setStatus(message) {
+  const status = $("accountStatus");
+  if (status) status.textContent = message;
+}
+
+function getFirebaseError(error) {
+  const messages = {
+    "auth/email-already-in-use": "This email already has an account. Please log in.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Your password must contain at least 6 characters.",
+    "auth/invalid-credential": "Incorrect email or password.",
+    "auth/user-not-found": "No account was found with this email.",
+    "auth/wrong-password": "Incorrect password. Please try again.",
+    "auth/too-many-requests": "Too many attempts. Please try again later.",
+    "auth/network-request-failed": "Network error. Check your internet connection.",
+    "auth/user-disabled": "This account has been disabled.",
+    "auth/missing-email": "Please enter your email address first."
+  };
+
+  return messages[error.code] || error.message || "Something went wrong. Please try again.";
+}
+
+function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Copied successfully!"))
+      .catch(() => alert("Copy is unavailable in this browser."));
+  } else {
+    alert("Copy is unavailable in this browser.");
+  }
+}
+
+/* COUNTRY AND NICHE SELECTORS */
 
 function setupSelectors() {
   const countrySelect = $("countrySelect");
@@ -106,6 +169,8 @@ function setupSelectors() {
   const countrySearch = $("countrySearch");
 
   countrySearch?.addEventListener("input", () => {
+    if (!countrySelect) return;
+
     const term = countrySearch.value.toLowerCase();
     const current = countrySelect.value;
 
@@ -121,6 +186,31 @@ function setupSelectors() {
       countrySelect.value = current;
     }
   });
+}
+
+/* DAILY GENERATION LIMITS */
+
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadGenerationCount() {
+  const savedDate = localStorage.getItem("trendtubeUsageDate");
+
+  if (savedDate !== getTodayKey()) {
+    generationCount = 0;
+    localStorage.setItem("trendtubeUsageDate", getTodayKey());
+    localStorage.setItem("trendtubeUsageCount", "0");
+  } else {
+    generationCount = Number(
+      localStorage.getItem("trendtubeUsageCount") || 0
+    );
+  }
+}
+
+function saveGenerationCount() {
+  localStorage.setItem("trendtubeUsageDate", getTodayKey());
+  localStorage.setItem("trendtubeUsageCount", String(generationCount));
 }
 
 function getLimit() {
@@ -140,6 +230,8 @@ function updateCounter() {
   const remaining = Math.max(0, getLimit() - generationCount);
   counter.textContent = `${remaining} generations remaining today`;
 }
+
+/* VIDEO IDEA GENERATOR */
 
 function makeTopics(niche, country, amount) {
   const subject = niche === "All Niches" ? "YouTube trends" : niche;
@@ -183,13 +275,9 @@ function renderTopics(topics) {
   results.innerHTML = topics.map((topic, index) => `
     <article class="result-card">
       <span class="badge">TOPIC ${index + 1}</span>
-
       <h3>${escapeHTML(topic.title)}</h3>
-
       <p><strong>Hook:</strong> ${escapeHTML(topic.hook)}</p>
-
       <p><strong>Caption:</strong> ${escapeHTML(topic.caption)}</p>
-
       <p><strong>Hashtags:</strong> ${escapeHTML(topic.hashtags)}</p>
 
       <button class="copy-btn" data-copy-topic="${index}">
@@ -227,6 +315,7 @@ function generateTopics() {
   lastTopics = makeTopics(niche, country, getTopicAmount());
   generationCount++;
 
+  saveGenerationCount();
   renderTopics(lastTopics);
   updateCounter();
 
@@ -234,16 +323,6 @@ function generateTopics() {
     behavior: "smooth",
     block: "start"
   });
-}
-
-function copyText(text) {
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(text)
-      .then(() => alert("Copied successfully!"))
-      .catch(() => alert("Copy is unavailable in this browser."));
-  } else {
-    alert("Copy is unavailable in this browser.");
-  }
 }
 
 function copyTopic(index) {
@@ -383,47 +462,169 @@ function closeModal(id) {
 }
 
 function showPlan() {
-  alert("TrendTube Plus features and payments will be connected when the account and payment systems are ready.");
+  alert("TrendTube Plus features and payments are not connected yet.");
+}
+
+function showLoginForm() {
+  $("loginForm")?.classList.remove("hidden");
+  $("signupForm")?.classList.add("hidden");
+
+  $("loginTab")?.classList.add("active");
+  $("signupTab")?.classList.remove("active");
+
+  setStatus("");
+}
+
+function showSignupForm() {
+  $("signupForm")?.classList.remove("hidden");
+  $("loginForm")?.classList.add("hidden");
+
+  $("signupTab")?.classList.add("active");
+  $("loginTab")?.classList.remove("active");
+
+  setStatus("");
+}
+
+async function registerUser(event) {
+  event.preventDefault();
+
+  const name = $("signupName")?.value.trim();
+  const email = $("signupEmail")?.value.trim();
+  const password = $("signupPassword")?.value;
+
+  if (!name || !email || !password) {
+    setStatus("Please complete all registration fields.");
+    return;
+  }
+
+  if (password.length < 6) {
+    setStatus("Your password must contain at least 6 characters.");
+    return;
+  }
+
+  const button = $("signupForm")?.querySelector('[type="submit"]');
+
+  if (button) button.disabled = true;
+  setStatus("Creating your TrendTube account...");
+
+  try {
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await updateProfile(credential.user, {
+      displayName: name
+    });
+
+    setStatus("Your account has been created successfully!");
+
+    $("signupForm")?.reset();
+
+    setTimeout(() => closeModal("accountModal"), 1200);
+
+  } catch (error) {
+    setStatus(getFirebaseError(error));
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function loginUser(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+
+  if (!email || !password) {
+    setStatus("Please enter your email and password.");
+    return;
+  }
+
+  const button = $("loginForm")?.querySelector('[type="submit"]');
+
+  if (button) button.disabled = true;
+  setStatus("Logging you in...");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+
+    setStatus("Login successful! Welcome to TrendTube.");
+
+    $("loginForm")?.reset();
+
+    setTimeout(() => closeModal("accountModal"), 1000);
+
+  } catch (error) {
+    setStatus(getFirebaseError(error));
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function resetPassword() {
+  const email = $("loginEmail")?.value.trim();
+
+  if (!email) {
+    setStatus("Enter your email address first, then tap Forgot password.");
+    return;
+  }
+
+  setStatus("Sending password reset email...");
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    setStatus("Password reset email sent. Check your inbox.");
+  } catch (error) {
+    setStatus(getFirebaseError(error));
+  }
+}
+
+async function logoutUser() {
+  try {
+    await signOut(auth);
+    alert("You have logged out successfully.");
+  } catch (error) {
+    alert(getFirebaseError(error));
+  }
 }
 
 function setupAccountForms() {
-  const loginTab = $("loginTab");
-  const signupTab = $("signupTab");
-  const loginForm = $("loginForm");
-  const signupForm = $("signupForm");
-  const status = $("accountStatus");
+  $("loginTab")?.addEventListener("click", showLoginForm);
+  $("signupTab")?.addEventListener("click", showSignupForm);
 
-  function showLogin() {
-    loginForm?.classList.remove("hidden");
-    signupForm?.classList.add("hidden");
-    loginTab?.classList.add("active");
-    signupTab?.classList.remove("active");
-    if (status) status.textContent = "";
-  }
+  $("loginForm")?.addEventListener("submit", loginUser);
+  $("signupForm")?.addEventListener("submit", registerUser);
 
-  function showSignup() {
-    signupForm?.classList.remove("hidden");
-    loginForm?.classList.add("hidden");
-    signupTab?.classList.add("active");
-    loginTab?.classList.remove("active");
-    if (status) status.textContent = "";
-  }
+  $("resetPasswordBtn")?.addEventListener("click", resetPassword);
 
-  loginTab?.addEventListener("click", showLogin);
-  signupTab?.addEventListener("click", showSignup);
-
-  loginForm?.addEventListener("submit", event => {
-    event.preventDefault();
-    if (status) {
-      status.textContent = "Account login is not connected yet.";
-    }
+  document.querySelectorAll("[data-logout]").forEach(button => {
+    button.addEventListener("click", logoutUser);
   });
 
-  signupForm?.addEventListener("submit", event => {
-    event.preventDefault();
-    if (status) {
-      status.textContent = "Account registration is not connected yet.";
-    }
+  onAuthStateChanged(auth, user => {
+    window.trendTubeUser = user || null;
+
+    document.querySelectorAll("[data-auth-user]").forEach(element => {
+      element.textContent = user
+        ? (user.displayName || user.email)
+        : "Guest";
+    });
+
+    document.querySelectorAll("[data-logout]").forEach(button => {
+      button.style.display = user ? "" : "none";
+    });
+
+    document.querySelectorAll("[data-login-required]").forEach(element => {
+      element.style.display = user ? "none" : "";
+    });
+
+    document.querySelectorAll("[data-open-modal]").forEach(button => {
+      if (button.dataset.openModal === "accountModal") {
+        button.style.display = user ? "none" : "";
+      }
+    });
   });
 }
 
@@ -486,56 +687,4 @@ function setupAdvertForm() {
     }
 
     const body =
-      `TrendTube Advertising Enquiry\n\n` +
-      `Business: ${business}\n` +
-      `Email: ${email}\n` +
-      `Description: ${description}\n` +
-      `Duration: ${duration || "Not specified"}\n` +
-      `Website/Social link: ${link || "Not provided"}`;
-
-    const mailto =
-      `mailto:${SUPPORT_EMAIL}` +
-      `?subject=${encodeURIComponent("TrendTube Advertising Enquiry")}` +
-      `&body=${encodeURIComponent(body)}`;
-
-    alert("Your email app will open with the advertising enquiry prepared. Please send it.");
-
-    window.location.href = mailto;
-  });
-}
-
-/* STARTUP */
-
-document.addEventListener("DOMContentLoaded", () => {
-  setupSelectors();
-  updateCounter();
-  setupCustomerService();
-  setupAdvertForm();
-  setupAccountForms();
-
-  $("generateBtn")?.addEventListener("click", generateTopics);
-  $("regenerateBtn")?.addEventListener("click", regenerateTopics);
-
-  $("openHashtagTool")?.addEventListener("click", openHashtagTool);
-  $("generateHashtagsBtn")?.addEventListener("click", generateHashtags);
-  $("copyHashtagsBtn")?.addEventListener("click", copyHashtags);
-
-  document.querySelectorAll("[data-open-modal]").forEach(button => {
-    button.addEventListener("click", () => {
-      openModal(button.dataset.openModal);
-    });
-  });
-
-  document.querySelectorAll("[data-close-modal]").forEach(button => {
-    button.addEventListener("click", () => {
-      closeModal(button.dataset.closeModal);
-    });
-  });
-});
-
-window.generateTopics = generateTopics;
-window.regenerateTopics = regenerateTopics;
-window.copyTopic = copyTopic;
-window.showPlan = showPlan;
-window.openModal = openModal;
-window.closeModal = closeModal;
+      `TrendTube Ad
