@@ -1217,5 +1217,81 @@ select option {
 }
 
 .account-submit {
+  width: 100%;.account-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.account-modal:not(.hidden) {
+  display: flex;
+}
+
+.account-modal .account-box {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 28px 22px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #11131c;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0,0,0,.65);
+}
+
+.account-modal .close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.account-modal form {
+  width: 100%;
+}
+
+.account-modal form label,
+.account-modal form input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.account-modal .account-submit {
+  width: 100%;
+}
+
+.account-modal .account-tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.account-modal .account-tab {
+  flex: 1;
+}
+
+@media (max-width: 480px) {
+  .account-modal {
+    padding: 10px;
+  }
+
+  .account-modal .account-box {
+    max-width: 100%;
+    padding: 24px 18px;
+    max-height: calc(100vh - 20px);
+  }
+}
  
