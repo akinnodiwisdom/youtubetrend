@@ -408,6 +408,69 @@ button:disabled {
   display: none !important;
 }
 
+/* CUSTOMER SERVICE SECTION */
+
+#support {
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+}
+
+#support .section-title {
+  color: var(--text);
+}
+
+#support .section-subtitle {
+  line-height: 1.7;
+}
+
+#supportForm {
+  background: linear-gradient(145deg, #171a23, #101219);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 15px 45px #0005;
+}
+
+#supportForm label {
+  margin-top: 18px;
+}
+
+#supportForm input,
+#supportForm textarea,
+#supportForm select {
+  width: 100%;
+}
+
+#supportForm textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+#supportForm button {
+  width: 100%;
+  margin-top: 20px;
+  background: linear-gradient(135deg, #ff3048, #c90035);
+  padding: 15px;
+}
+
+#supportStatus {
+  color: var(--yellow);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+#support a {
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+#support a:hover {
+  color: var(--red);
+}
+
 footer {
   padding: 35px 5%;
   text-align: center;
@@ -471,5 +534,9 @@ footer {
 
   .section-title {
     font-size: 21px;
+  }
+
+  #supportForm {
+    padding: 17px;
   }
 }
