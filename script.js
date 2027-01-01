@@ -1,11 +1,12 @@
-
 const $ = (id) => document.getElementById(id);
 
 let generationCount = 0;
 let lastTopics = [];
+let selectedVideoIdea = "";
 
 const FREE_LIMIT = 2;
 const PLUS_LIMIT = 7;
+const SUPPORT_EMAIL = "trendtubeyoutube@gmail.com";
 
 const countries = [
 "Afghanistan","Albania","Algeria","Andorra","Angola","Argentina",
@@ -74,43 +75,62 @@ const niches = [
 "Product Reviews","ASMR","Kids and Family","Other / Custom Niche"
 ];
 
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
 function setupSelectors() {
   const countrySelect = $("countrySelect");
   const nicheSelect = $("nicheSelect");
 
   if (countrySelect) {
     countrySelect.innerHTML = countries.map(country =>
-      `<option value="${country}">${country}</option>`
+      `<option value="${escapeHTML(country)}">${escapeHTML(country)}</option>`
     ).join("");
+
     countrySelect.value = "Nigeria";
   }
 
   if (nicheSelect) {
     nicheSelect.innerHTML = niches.map(niche =>
-      `<option value="${niche}">${niche}</option>`
+      `<option value="${escapeHTML(niche)}">${escapeHTML(niche)}</option>`
     ).join("");
   }
 
   const countrySearch = $("countrySearch");
 
-  if (countrySearch && countrySelect) {
-    countrySearch.addEventListener("input", () => {
-      const term = countrySearch.value.toLowerCase();
+  countrySearch?.addEventListener("input", () => {
+    const term = countrySearch.value.toLowerCase();
+    const current = countrySelect.value;
 
-      const filtered = countries.filter(c =>
-        c.toLowerCase().includes(term)
-      );
+    const filtered = countries.filter(country =>
+      country.toLowerCase().includes(term)
+    );
 
-      countrySelect.innerHTML = filtered.map(c =>
-        `<option value="${c}">${c}</option>`
-      ).join("");
-    });
-  }
+    countrySelect.innerHTML = filtered.map(country =>
+      `<option value="${escapeHTML(country)}">${escapeHTML(country)}</option>`
+    ).join("");
+
+    if (filtered.includes(current)) {
+      countrySelect.value = current;
+    }
+  });
 }
 
 function getLimit() {
   return localStorage.getItem("trendtubePlan") === "plus"
-    ? PLUS_LIMIT : FREE_LIMIT;
+    ? PLUS_LIMIT
+    : FREE_LIMIT;
+}
+
+function getTopicAmount() {
+  return localStorage.getItem("trendtubePlan") === "plus" ? 7 : 2;
 }
 
 function updateCounter() {
@@ -134,20 +154,26 @@ function makeTopics(niche, country, amount) {
     `What could happen next in ${subject}?`
   ];
 
-  return Array.from({length: amount}, (_, i) => ({
-    title: ideas[(generationCount * 2 + i) % ideas.length],
-    hook: [
-      "Wait until you hear what happened next.",
-      "Almost nobody noticed this detail.",
-      "This changes the whole story.",
-      "Here is what you need to know.",
-      "The ending might surprise you.",
-      "People are divided over this.",
-      "Let's break it down."
-    ][i % 7],
-    caption: `Let's talk about ${subject}. What do you think?`,
-    hashtags: `#${subject.replace(/[^a-z0-9]/gi,"")} #YouTube #${country.replace(/\s/g,"")}`
-  }));
+  const hooks = [
+    "Wait until you hear what happened next.",
+    "Almost nobody noticed this detail.",
+    "This changes the whole story.",
+    "Here is what you need to know.",
+    "The ending might surprise you.",
+    "People are divided over this.",
+    "Let's break it down."
+  ];
+
+  return Array.from({ length: amount }, (_, index) => {
+    const ideaIndex = (generationCount * 2 + index) % ideas.length;
+
+    return {
+      title: ideas[ideaIndex],
+      hook: hooks[ideaIndex],
+      caption: `Let's talk about ${subject}. What do you think?`,
+      hashtags: `#${subject.replace(/[^a-z0-9]/gi, "")} #YouTube #${country.replace(/\s/g, "")}`
+    };
+  });
 }
 
 function renderTopics(topics) {
@@ -157,19 +183,36 @@ function renderTopics(topics) {
   results.innerHTML = topics.map((topic, index) => `
     <article class="result-card">
       <span class="badge">TOPIC ${index + 1}</span>
+
       <h3>${escapeHTML(topic.title)}</h3>
+
       <p><strong>Hook:</strong> ${escapeHTML(topic.hook)}</p>
+
       <p><strong>Caption:</strong> ${escapeHTML(topic.caption)}</p>
+
       <p><strong>Hashtags:</strong> ${escapeHTML(topic.hashtags)}</p>
-      <button class="copy-btn" onclick="copyTopic(${index})">Copy topic</button>
+
+      <button class="copy-btn" data-copy-topic="${index}">
+        Copy topic
+      </button>
+
+      <button class="use-idea-btn" data-use-topic="${index}">
+        Use this idea for hashtags
+      </button>
     </article>
   `).join("");
-}
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[char]));
+  results.querySelectorAll("[data-copy-topic]").forEach(button => {
+    button.addEventListener("click", () => {
+      copyTopic(Number(button.dataset.copyTopic));
+    });
+  });
+
+  results.querySelectorAll("[data-use-topic]").forEach(button => {
+    button.addEventListener("click", () => {
+      useTopicForHashtags(Number(button.dataset.useTopic));
+    });
+  });
 }
 
 function generateTopics() {
@@ -181,29 +224,39 @@ function generateTopics() {
     return;
   }
 
-  const amount = localStorage.getItem("trendtubePlan") === "plus" ? 7 : 2;
-
-  lastTopics = makeTopics(niche, country, amount);
+  lastTopics = makeTopics(niche, country, getTopicAmount());
   generationCount++;
 
   renderTopics(lastTopics);
   updateCounter();
 
   $("results")?.scrollIntoView({
-    behavior:"smooth",
-    block:"start"
+    behavior: "smooth",
+    block: "start"
   });
+}
+
+function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Copied successfully!"))
+      .catch(() => alert("Copy is unavailable in this browser."));
+  } else {
+    alert("Copy is unavailable in this browser.");
+  }
 }
 
 function copyTopic(index) {
   const topic = lastTopics[index];
   if (!topic) return;
 
-  const text = `${topic.title}\n\nHook: ${topic.hook}\nCaption: ${topic.caption}\nHashtags: ${topic.hashtags}`;
+  const text =
+    `${topic.title}\n\n` +
+    `Hook: ${topic.hook}\n` +
+    `Caption: ${topic.caption}\n` +
+    `Hashtags: ${topic.hashtags}`;
 
-  navigator.clipboard.writeText(text)
-    .then(() => alert("Topic copied!"))
-    .catch(() => alert("Copy is unavailable in this browser."));
+  copyText(text);
 }
 
 function regenerateTopics() {
@@ -214,11 +267,112 @@ function regenerateTopics() {
 
   const niche = $("nicheSelect")?.value || "All Niches";
   const country = $("countrySelect")?.value || "Nigeria";
-  const amount = lastTopics.length;
 
-  lastTopics = makeTopics(niche, country, amount);
+  lastTopics = makeTopics(niche, country, lastTopics.length);
   renderTopics(lastTopics);
 }
+
+/* HASHTAG CREATOR */
+
+function openHashtagTool() {
+  const workspace = $("hashtagWorkspace");
+  if (!workspace) return;
+
+  workspace.classList.add("active");
+
+  if (selectedVideoIdea && $("hashtagTopic")) {
+    $("hashtagTopic").value = selectedVideoIdea;
+  }
+
+  workspace.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function useTopicForHashtags(index) {
+  const topic = lastTopics[index];
+  if (!topic) return;
+
+  selectedVideoIdea = topic.title;
+
+  if ($("hashtagTopic")) {
+    $("hashtagTopic").value = selectedVideoIdea;
+  }
+
+  openHashtagTool();
+}
+
+function createHashtags(topic) {
+  const stopWords = new Set([
+    "the","and","for","with","that","this","what","when","where",
+    "why","how","are","was","were","from","about","into","people",
+    "nobody","everyone","could","would","should","your","their",
+    "they","them","you","its","have","has","who","will","over"
+  ]);
+
+  const words = topic
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(word =>
+      word.length > 2 &&
+      !stopWords.has(word) &&
+      !/^\d+$/.test(word)
+    );
+
+  const uniqueWords = [...new Set(words)];
+
+  const tags = uniqueWords
+    .slice(0, 8)
+    .map(word => "#" + word);
+
+  const generalTags = [
+    "#YouTube",
+    "#Shorts",
+    "#Trending",
+    "#ContentCreator"
+  ];
+
+  return [...tags, ...generalTags].join(" ");
+}
+
+function generateHashtags() {
+  const topic = $("hashtagTopic")?.value.trim();
+
+  if (!topic) {
+    alert("Please enter or select a video idea first.");
+    return;
+  }
+
+  const hashtags = createHashtags(topic);
+  const results = $("hashtagResults");
+
+  if (results) {
+    results.innerHTML = `
+      <div class="hashtag-output">
+        <h3>Your Hashtags</h3>
+        <p>${escapeHTML(hashtags)}</p>
+      </div>
+    `;
+  }
+}
+
+function copyHashtags() {
+  const results = $("hashtagResults");
+  if (!results) return;
+
+  const text = results.innerText.trim();
+
+  if (!text) {
+    alert("Generate your hashtags first.");
+    return;
+  }
+
+  copyText(text.replace("Your Hashtags", "").trim());
+}
+
+/* ACCOUNT MODAL */
 
 function openModal(id) {
   $(id)?.classList.remove("hidden");
@@ -229,18 +383,57 @@ function closeModal(id) {
 }
 
 function showPlan() {
-  alert("TrendTube Plus account features will be connected when accounts and payments are added.");
+  alert("TrendTube Plus features and payments will be connected when the account and payment systems are ready.");
 }
 
-/* CUSTOMER SERVICE */
+function setupAccountForms() {
+  const loginTab = $("loginTab");
+  const signupTab = $("signupTab");
+  const loginForm = $("loginForm");
+  const signupForm = $("signupForm");
+  const status = $("accountStatus");
+
+  function showLogin() {
+    loginForm?.classList.remove("hidden");
+    signupForm?.classList.add("hidden");
+    loginTab?.classList.add("active");
+    signupTab?.classList.remove("active");
+    if (status) status.textContent = "";
+  }
+
+  function showSignup() {
+    signupForm?.classList.remove("hidden");
+    loginForm?.classList.add("hidden");
+    signupTab?.classList.add("active");
+    loginTab?.classList.remove("active");
+    if (status) status.textContent = "";
+  }
+
+  loginTab?.addEventListener("click", showLogin);
+  signupTab?.addEventListener("click", showSignup);
+
+  loginForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    if (status) {
+      status.textContent = "Account login is not connected yet.";
+    }
+  });
+
+  signupForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    if (status) {
+      status.textContent = "Account registration is not connected yet.";
+    }
+  });
+}
+
+/* CUSTOMER SUPPORT */
 
 function setupCustomerService() {
   const form = $("supportForm");
   const status = $("supportStatus");
 
-  if (!form) return;
-
-  form.addEventListener("submit", (event) => {
+  form?.addEventListener("submit", event => {
     event.preventDefault();
 
     const name = $("supportName")?.value.trim();
@@ -253,51 +446,96 @@ function setupCustomerService() {
       return;
     }
 
-    const recipient = "trendtubeyoutube@gmail.com";
-
-    const emailBody =
+    const body =
       `Customer Service Message\n\n` +
       `Name: ${name}\n` +
       `Email: ${email}\n\n` +
       `Message:\n${message}`;
 
-    const mailtoLink =
-      `mailto:${recipient}` +
+    const link =
+      `mailto:${SUPPORT_EMAIL}` +
       `?subject=${encodeURIComponent("TrendTube Support: " + subject)}` +
-      `&body=${encodeURIComponent(emailBody)}`;
+      `&body=${encodeURIComponent(body)}`;
 
     if (status) {
       status.textContent = "Opening your email app. Please send the prepared message there.";
     }
 
-    window.location.href = mailtoLink;
+    window.location.href = link;
   });
 }
+
+/* ADVERTISING ENQUIRY */
+
+function setupAdvertForm() {
+  const form = $("advertEnquiryForm");
+  if (!form) return;
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const business = $("businessName")?.value.trim();
+    const email = $("businessEmail")?.value.trim();
+    const description = $("advertDescription")?.value.trim();
+    const duration = $("advertDuration")?.value.trim();
+    const link = $("advertLink")?.value.trim();
+
+    if (!business || !email || !description) {
+      alert("Please complete the required advertising fields.");
+      return;
+    }
+
+    const body =
+      `TrendTube Advertising Enquiry\n\n` +
+      `Business: ${business}\n` +
+      `Email: ${email}\n` +
+      `Description: ${description}\n` +
+      `Duration: ${duration || "Not specified"}\n` +
+      `Website/Social link: ${link || "Not provided"}`;
+
+    const mailto =
+      `mailto:${SUPPORT_EMAIL}` +
+      `?subject=${encodeURIComponent("TrendTube Advertising Enquiry")}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    alert("Your email app will open with the advertising enquiry prepared. Please send it.");
+
+    window.location.href = mailto;
+  });
+}
+
+/* STARTUP */
 
 document.addEventListener("DOMContentLoaded", () => {
   setupSelectors();
   updateCounter();
   setupCustomerService();
+  setupAdvertForm();
+  setupAccountForms();
 
   $("generateBtn")?.addEventListener("click", generateTopics);
   $("regenerateBtn")?.addEventListener("click", regenerateTopics);
 
+  $("openHashtagTool")?.addEventListener("click", openHashtagTool);
+  $("generateHashtagsBtn")?.addEventListener("click", generateHashtags);
+  $("copyHashtagsBtn")?.addEventListener("click", copyHashtags);
+
   document.querySelectorAll("[data-open-modal]").forEach(button => {
-    button.addEventListener("click", () =>
-      openModal(button.dataset.openModal)
-    );
+    button.addEventListener("click", () => {
+      openModal(button.dataset.openModal);
+    });
   });
 
   document.querySelectorAll("[data-close-modal]").forEach(button => {
-    button.addEventListener("click", () =>
-      closeModal(button.dataset.closeModal)
-    );
+    button.addEventListener("click", () => {
+      closeModal(button.dataset.closeModal);
+    });
   });
 });
 
-window.copyTopic = copyTopic;
 window.generateTopics = generateTopics;
 window.regenerateTopics = regenerateTopics;
+window.copyTopic = copyTopic;
 window.showPlan = showPlan;
 window.openModal = openModal;
 window.closeModal = closeModal;
