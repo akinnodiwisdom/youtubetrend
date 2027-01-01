@@ -21,6 +21,7 @@
     <a href="#discover">Discover</a>
     <a href="#tools">Tools</a>
     <a href="#advertise">Advertise</a>
+    <a href="#support">Support</a>
   </nav>
 
   <div class="account-actions">
@@ -268,11 +269,67 @@
   </div>
 </section>
 
-<section class="section contact-section">
-  <span class="eyebrow">LET'S CONNECT</span>
-  <h2>Need to reach <span class="red">us?</span></h2>
-  <p>Contact TrendTube about advertising, support or partnerships.</p>
-  <a class="btn outline-btn" href="#advertise">Contact & Advertising</a>
+<!-- CUSTOMER SERVICE -->
+<section class="section contact-section" id="support">
+  <span class="eyebrow">TRENDTUBE CUSTOMER CARE</span>
+  <h2>We're here to <span class="red">help.</span></h2>
+  <p>Have a question, technical problem or suggestion? Send our support team a message.</p>
+
+  <div class="form-panel support-panel">
+    <h3>Contact Customer Service</h3>
+
+    <form id="supportForm">
+      <label for="supportName">Your name</label>
+      <input
+        id="supportName"
+        type="text"
+        placeholder="Enter your name"
+        required
+      >
+
+      <label for="supportEmail">Your email address</label>
+      <input
+        id="supportEmail"
+        type="email"
+        placeholder="Enter your email"
+        required
+      >
+
+      <label for="supportSubject">What do you need help with?</label>
+      <select id="supportSubject" required>
+        <option value="">Choose an enquiry type</option>
+        <option>Account and Login</option>
+        <option>Generation Problems</option>
+        <option>TrendTube Plus</option>
+        <option>Advertising Enquiry</option>
+        <option>Technical Support</option>
+        <option>Bug Report</option>
+        <option>Suggestion or Feedback</option>
+        <option>Other</option>
+      </select>
+
+      <label for="supportMessage">Your message</label>
+      <textarea
+        id="supportMessage"
+        rows="6"
+        placeholder="Tell us how we can help..."
+        required
+      ></textarea>
+
+      <button class="btn teal" type="submit">
+        Send Message →
+      </button>
+
+      <p id="supportStatus" class="message"></p>
+    </form>
+
+    <p class="small-note">
+      Customer service email:
+      <a href="mailto:trendtubeyoutube@gmail.com">
+        trendtubeyoutube@gmail.com
+      </a>
+    </p>
+  </div>
 </section>
 
 </main>
@@ -280,6 +337,7 @@
 <footer>
   <a href="#" class="brand"><span class="brand-icon">▶</span> Trend<span class="red">Tube</span></a>
   <p>Built for creators. Designed for possibilities.</p>
+  <p>Customer Service: <a href="mailto:trendtubeyoutube@gmail.com">trendtubeyoutube@gmail.com</a></p>
   <small>© 2027 TrendTube. All rights reserved.</small>
 </footer>
 
