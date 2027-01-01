@@ -92,9 +92,11 @@ function setupSelectors() {
   }
 
   const countrySearch = $("countrySearch");
-  if (countrySearch) {
+
+  if (countrySearch && countrySelect) {
     countrySearch.addEventListener("input", () => {
       const term = countrySearch.value.toLowerCase();
+
       const filtered = countries.filter(c =>
         c.toLowerCase().includes(term)
       );
@@ -187,8 +189,10 @@ function generateTopics() {
   renderTopics(lastTopics);
   updateCounter();
 
-  const results = $("results");
-  results?.scrollIntoView({behavior:"smooth", block:"start"});
+  $("results")?.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
 function copyTopic(index) {
@@ -228,9 +232,52 @@ function showPlan() {
   alert("TrendTube Plus account features will be connected when accounts and payments are added.");
 }
 
+/* CUSTOMER SERVICE */
+
+function setupCustomerService() {
+  const form = $("supportForm");
+  const status = $("supportStatus");
+
+  if (!form) return;
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const name = $("supportName")?.value.trim();
+    const email = $("supportEmail")?.value.trim();
+    const subject = $("supportSubject")?.value.trim();
+    const message = $("supportMessage")?.value.trim();
+
+    if (!name || !email || !subject || !message) {
+      if (status) status.textContent = "Please complete all fields.";
+      return;
+    }
+
+    const recipient = "trendtubeyoutube@gmail.com";
+
+    const emailBody =
+      `Customer Service Message\n\n` +
+      `Name: ${name}\n` +
+      `Email: ${email}\n\n` +
+      `Message:\n${message}`;
+
+    const mailtoLink =
+      `mailto:${recipient}` +
+      `?subject=${encodeURIComponent("TrendTube Support: " + subject)}` +
+      `&body=${encodeURIComponent(emailBody)}`;
+
+    if (status) {
+      status.textContent = "Opening your email app. Please send the prepared message there.";
+    }
+
+    window.location.href = mailtoLink;
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setupSelectors();
   updateCounter();
+  setupCustomerService();
 
   $("generateBtn")?.addEventListener("click", generateTopics);
   $("regenerateBtn")?.addEventListener("click", regenerateTopics);
