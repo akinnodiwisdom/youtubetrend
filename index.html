@@ -1,158 +1,310 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
-  <title>TrendTube — Create Smarter</title>
+  <title>TrendTube — Creator Studio</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="navbar">
-  <a class="logo" href="#">
-    <span class="logo-icon">▶</span>
-    Trend<span>Tube</span>
+<header class="topbar">
+  <a href="#" class="brand">
+    <span class="brand-icon">▶</span>
+    <span>Trend<span class="red">Tube</span></span>
   </a>
-  <nav>
-    <a href="#generator">Generator</a>
-    <a href="#trending">Trending</a>
+
+  <nav class="nav-links">
+    <a href="#studio">Studio</a>
+    <a href="#discover">Discover</a>
+    <a href="#tools">Tools</a>
+    <a href="#advertise">Advertise</a>
   </nav>
-  <span class="status">● AI STUDIO</span>
+
+  <div class="account-actions">
+    <button class="btn teal" id="loginBtn">Login</button>
+    <button class="btn red-btn" id="signupBtn">Sign Up</button>
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="eyebrow">THE CREATOR TOOLKIT</div>
-    <h1>Turn your next idea into a <span>viral package.</span></h1>
-    <p>Enter your niche. Get a viral video package in 10 seconds.</p>
-    <p class="subtext">
-      Titles, thumbnail, hook, script, description, hashtags —
-      done for you.
-    </p>
-  </section>
 
-  <section class="generator panel" id="generator">
-    <div class="section-heading">
-      <span class="number">01</span>
-      <div>
-        <h2>Build your package</h2>
-        <p>Tell us what you're creating.</p>
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">THE CREATOR INTELLIGENCE PLATFORM</span>
+    <h1>Turn your next idea into a <span class="gradient-text">viral opportunity.</span></h1>
+    <p>Discover trends, create video ideas, build scripts and plan your next upload with TrendTube.</p>
+    <div class="hero-actions">
+      <a href="#studio" class="btn red-btn">Start Creating →</a>
+      <a href="#discover" class="btn outline-btn">Explore Trends</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>ALL</strong><small>NICHES</small></div>
+      <div><strong>GLOBAL</strong><small>DISCOVERY</small></div>
+      <div><strong>24/7</strong><small>CREATOR STUDIO</small></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="orbit orbit-one"></div>
+    <div class="orbit orbit-two"></div>
+    <div class="hero-play">▶</div>
+    <div class="floating-card float-top">✦ Creator Intelligence</div>
+    <div class="floating-card float-bottom">TREND DETECTED <span>●</span></div>
+  </div>
+</section>
+
+<section class="activity-strip">
+  <div class="activity-heading">
+    <span class="live-dot"></span> TRENDING ACTIVITY
+    <small>SIMULATED DEMO FEED</small>
+  </div>
+  <div class="activity-window">
+    <div id="activityFeed" class="activity-track"></div>
+  </div>
+</section>
+
+<section class="section studio-section" id="studio">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">YOUR CREATION ENGINE</span>
+      <h2>Creator <span class="red">Studio</span></h2>
+      <p>Find your next video idea in seconds.</p>
+    </div>
+    <div class="usage-card">
+      <span>DAILY GENERATIONS</span>
+      <strong id="usageCount">0 / 2</strong>
+      <div class="usage-bar"><span id="usageBar"></span></div>
+      <small id="planLabel">FREE PLAN</small>
+    </div>
+  </div>
+
+  <div class="generator-panel">
+    <div class="form-grid">
+      <div class="field">
+        <label for="countrySearch">YOUR TARGET COUNTRY</label>
+        <input id="countrySearch" type="text" placeholder="Search for a country...">
+        <select id="countrySelect">
+          <option value="Nigeria">Nigeria</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="nicheSelect">CHOOSE YOUR NICHE</label>
+        <select id="nicheSelect">
+          <option value="All Niches">All Niches</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="formatSelect">VIDEO FORMAT</label>
+        <select id="formatSelect">
+          <option value="Both">Both formats</option>
+          <option value="Shorts">YouTube Shorts</option>
+          <option value="Long-form">Long-form video</option>
+        </select>
       </div>
     </div>
 
-    <label for="niche">SELECT YOUR NICHE</label>
-    <select id="niche">
-      <option>Football</option>
-      <option>Gaming</option>
-      <option>Comedy</option>
-      <option>Finance</option>
-      <option>Tech</option>
-      <option>Music</option>
-    </select>
-
-    <label for="country">TARGET COUNTRY</label>
-    <select id="country">
-      <option>Nigeria</option>
-      <option>US</option>
-      <option>UK</option>
-    </select>
-
-    <label>YOUR TOPIC</label>
-    <div class="topic-options">
-      <label class="choice">
-        <input type="radio" name="topicMode" value="trending" checked>
-        <span>🔥 Find me a trending topic</span>
-      </label>
-      <label class="choice">
-        <input type="radio" name="topicMode" value="own">
-        <span>✍️ I have my own topic</span>
-      </label>
-    </div>
-
-    <input id="topic" type="text"
-      placeholder="Enter your video topic..."
-      class="topic-input" hidden>
-
-    <button id="generate" class="generate-btn">
-      Generate My Package <span>→</span>
+    <button class="btn generate-btn" id="generateBtn">
+      ✦ GENERATE VIDEO IDEAS
     </button>
-    <p class="disclaimer">DEMO MODE · SAMPLE AI OUTPUT</p>
-  </section>
 
-  <section class="examples">
-    <div class="section-heading">
-      <span class="number">02</span>
-      <div>
-        <h2>See what's possible</h2>
-        <p>Example creator ideas.</p>
-      </div>
+    <div id="generationMessage" class="message"></div>
+  </div>
+
+  <div class="results-heading">
+    <h3>Your Video Ideas</h3>
+    <button class="btn purple-btn" id="regenerateBtn">↻ Regenerate</button>
+  </div>
+  <div id="results" class="results-grid">
+    <div class="empty-state">
+      <div>✦</div>
+      <h3>Your next big idea starts here.</h3>
+      <p>Choose a country and niche, then generate your video package.</p>
     </div>
+  </div>
+</section>
 
-    <div class="example-grid">
-      <article class="example-card football">
-        <span>⚽ FOOTBALL</span>
-        <h3>Why football fans are losing their minds</h3>
-        <p>Storytelling · Shorts</p>
-      </article>
-      <article class="example-card gaming">
-        <span>🎮 GAMING</span>
-        <h3>The gaming challenge nobody expected</h3>
-        <p>Entertainment · Long-form</p>
-      </article>
+<section class="section" id="discover">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">WHAT'S HAPPENING</span>
+      <h2>Discovery <span class="red">Hub</span></h2>
+      <p>Explore creator opportunities across different categories.</p>
     </div>
-  </section>
+  </div>
 
-  <section id="results" class="results" hidden>
-    <div class="section-heading">
-      <span class="number">03</span>
-      <div>
-        <h2>Your video package</h2>
-        <p>Everything you need to start creating.</p>
-      </div>
+  <div class="discovery-grid">
+    <a class="discovery-card" href="#studio"><span>⚽</span><h3>Football Trends</h3><p>Matches, players and football stories.</p></a>
+    <a class="discovery-card" href="#studio"><span>🎮</span><h3>Gaming Trends</h3><p>Games, challenges and gaming culture.</p></a>
+    <a class="discovery-card" href="#studio"><span>🎬</span><h3>Entertainment</h3><p>Movies, celebrities and pop culture.</p></a>
+    <a class="discovery-card" href="#studio"><span>😂</span><h3>Comedy Trends</h3><p>Funny ideas and internet culture.</p></a>
+    <a class="discovery-card" href="#studio"><span>💰</span><h3>Finance Trends</h3><p>Business and money-related content.</p></a>
+    <a class="discovery-card" href="#studio"><span>🤖</span><h3>Technology Trends</h3><p>AI, gadgets and future technology.</p></a>
+    <a class="discovery-card" href="#studio"><span>🌍</span><h3>Global Trends</h3><p>Explore ideas from around the world.</p></a>
+    <a class="discovery-card" href="#tools"><span>🚀</span><h3>Creator Inspiration</h3><p>Explore new ways to create.</p></a>
+  </div>
+</section>
+
+<section class="section" id="tools">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">MORE THAN IDEAS</span>
+      <h2>Creator <span class="red">Tools</span></h2>
+      <p>Your creative workspace, all in one place.</p>
     </div>
+  </div>
 
-    <div id="loading" class="loading" hidden>
-      <div class="loader"></div>
-      <h3>Building your package...</h3>
-      <p>Finding ideas and creating your content.</p>
+  <div class="tools-grid">
+    <button class="tool-card" data-tool="Viral Title Maker"><span>✍️</span><strong>Viral Title Maker</strong><small>Create attention-grabbing titles</small></button>
+    <button class="tool-card" data-tool="Thumbnail Idea Generator"><span>🖼️</span><strong>Thumbnail Ideas</strong><small>Plan clickable thumbnails</small></button>
+    <button class="tool-card" data-tool="Script Writer"><span>📝</span><strong>Script Writer</strong><small>Build your video script</small></button>
+    <button class="tool-card" data-tool="Hook Generator"><span>⚡</span><strong>Hook Generator</strong><small>Start videos strongly</small></button>
+    <button class="tool-card" data-tool="Hashtag Finder"><span>#️⃣</span><strong>Hashtag Finder</strong><small>Find relevant hashtags</small></button>
+    <button class="tool-card" data-tool="Description Generator"><span>📄</span><strong>Description Maker</strong><small>Write video descriptions</small></button>
+    <button class="tool-card" data-tool="Shorts Studio"><span>📱</span><strong>Shorts Studio</strong><small>Plan short-form videos</small></button>
+    <button class="tool-card" data-tool="Long-Form Studio"><span>🎥</span><strong>Long-Form Studio</strong><small>Plan longer videos</small></button>
+    <button class="tool-card" data-tool="Upload Planner"><span>📅</span><strong>Upload Planner</strong><small>Organise publishing ideas</small></button>
+    <button class="tool-card" data-tool="Channel Analyzer"><span>📊</span><strong>Channel Analyzer</strong><small>Review channel strategy</small></button>
+    <button class="tool-card" data-tool="Content Calendar"><span>🗓️</span><strong>Content Calendar</strong><small>Organise upcoming content</small></button>
+    <button class="tool-card" data-tool="Saved Ideas"><span>🔖</span><strong>Saved Ideas</strong><small>Keep ideas for later</small></button>
+    <button class="tool-card" data-tool="Competitor Inspiration"><span>🔍</span><strong>Competitor Inspiration</strong><small>Study content approaches</small></button>
+    <button class="tool-card" data-tool="Viral Title Lab"><span>🧪</span><strong>Viral Title Lab</strong><small>Experiment with titles</small></button>
+    <button class="tool-card" data-tool="Trending Niches"><span>📈</span><strong>Trending Niches</strong><small>Explore content categories</small></button>
+  </div>
+  <div id="toolWorkspace" class="tool-workspace" hidden></div>
+</section>
+
+<section class="section plus-section">
+  <div class="plus-content">
+    <span class="eyebrow">UNLOCK MORE POSSIBILITIES</span>
+    <h2>Meet <span class="gold">TrendTube Plus</span></h2>
+    <p>More generations, more ideas and access to premium creator tools.</p>
+    <button class="btn yellow-btn" id="upgradeBtn">Explore Plus →</button>
+  </div>
+  <div class="plus-number">
+    <strong>7</strong>
+    <span>GENERATIONS<br>PER DAY</span>
+  </div>
+</section>
+
+<section class="section" id="advertise">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">PARTNER WITH TRENDTUBE</span>
+      <h2>Advertise <span class="red">Here</span></h2>
+      <p>Give your business a place in front of creators.</p>
     </div>
+  </div>
 
-    <div id="packageContent" hidden>
-      <div class="score-card">
-        <span>TREND SCORE</span>
-        <strong id="score">87</strong><small>/100</small>
-        <p>Demo score — not a live prediction.</p>
-      </div>
-
-      <div id="resultCards" class="result-grid"></div>
-
-      <button id="copyAll" class="generate-btn">
-        Copy All Package
-      </button>
+  <div class="billboard">
+    <span class="sponsored-label">SPONSORED</span>
+    <div>
+      <span class="eyebrow">YOUR BUSINESS. OUR CREATOR COMMUNITY.</span>
+      <h2>Put your brand in the spotlight.</h2>
+      <p>Promote your business on TrendTube.</p>
+      <button class="btn green-btn" id="advertiseBtn">Advertise With Us</button>
     </div>
-  </section>
+    <div class="billboard-mark">AD<span>SPACE</span></div>
+  </div>
 
-  <section class="trending" id="trending">
-    <div class="section-heading">
-      <span class="number">04</span>
-      <div>
-        <h2>Trending Today</h2>
-        <p>Explore sample topics for inspiration.</p>
-      </div>
+  <div class="vertical-ad">
+    <span class="sponsored-label">SPONSORED</span>
+    <h3>Your brand could be here.</h3>
+    <p>Reach creators through TrendTube advertising.</p>
+    <button class="btn green-btn" id="verticalAdvertiseBtn">Book Ad Space</button>
+  </div>
+
+  <div id="advertForm" class="form-panel" hidden>
+    <h3>Advertising enquiry</h3>
+    <form id="advertEnquiryForm">
+      <label>Business name</label>
+      <input required id="businessName" placeholder="Business name">
+      <label>Contact email</label>
+      <input required type="email" id="businessEmail" placeholder="Email address">
+      <label>What would you like to advertise?</label>
+      <textarea required id="advertDescription" placeholder="Describe your advert"></textarea>
+      <label>Preferred duration</label>
+      <select id="advertDuration">
+        <option>2 days — ₦1,000 starting offer</option>
+        <option>Other duration — discuss price</option>
+      </select>
+      <label>Website or WhatsApp link (optional)</label>
+      <input id="advertLink" placeholder="https://...">
+      <button class="btn green-btn" type="submit">Submit enquiry</button>
+    </form>
+    <p class="small-note">Demo form: enquiries are not sent until a secure submission service is connected.</p>
+    <button class="btn grey-btn" id="closeAdvertForm">Close</button>
+  </div>
+</section>
+
+<section class="section dashboard-preview">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">YOUR CREATOR SPACE</span>
+      <h2>Creator <span class="red">Dashboard</span></h2>
+      <p>Your creative activity in one place.</p>
     </div>
-    <div id="trendingList" class="trending-list"></div>
-    <p class="disclaimer">SAMPLE TOPICS · NOT LIVE TREND DATA</p>
-  </section>
+  </div>
+  <div class="dashboard-grid">
+    <div class="dashboard-card"><span>✦</span><strong id="dashGenerations">0</strong><small>Generations used today</small></div>
+    <div class="dashboard-card"><span>🔖</span><strong id="savedCount">0</strong><small>Saved ideas</small></div>
+    <div class="dashboard-card"><span>📦</span><strong id="historyCount">0</strong><small>Recent generations</small></div>
+    <div class="dashboard-card"><span>⭐</span><strong id="dashPlan">Free</strong><small>Current plan</small></div>
+  </div>
+  <div class="dashboard-lists">
+    <div class="dashboard-card">
+      <h3>Saved Ideas</h3>
+      <div id="savedIdeas"><p class="muted">Your saved ideas will appear here.</p></div>
+    </div>
+    <div class="dashboard-card">
+      <h3>Recent Generations</h3>
+      <div id="recentHistory"><p class="muted">Your recent generations will appear here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section contact-section">
+  <span class="eyebrow">LET'S CONNECT</span>
+  <h2>Need to reach <span class="red">us?</span></h2>
+  <p>Contact TrendTube about advertising, support or partnerships.</p>
+  <a class="btn outline-btn" href="#advertise">Contact & Advertising</a>
+</section>
+
 </main>
 
 <footer>
-  <a class="logo" href="#">
-    <span class="logo-icon">▶</span>
-    Trend<span>Tube</span>
-  </a>
-  <p>CREATE SMARTER. TREND FASTER.</p>
+  <a href="#" class="brand"><span class="brand-icon">▶</span> Trend<span class="red">Tube</span></a>
+  <p>Built for creators. Designed for possibilities.</p>
+  <small>© 2027 TrendTube. All rights reserved.</small>
 </footer>
+
+<div class="modal" id="accountModal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="closeAccount">×</button>
+    <div class="modal-brand">▶ Trend<span class="red">Tube</span></div>
+    <h2 id="accountTitle">Welcome to TrendTube</h2>
+    <p id="accountSubtitle">Account registration will be connected soon.</p>
+    <div class="account-form">
+      <label>Full name</label>
+      <input id="accountName" placeholder="Your full name">
+      <label>Email address</label>
+      <input id="accountEmail" type="email" placeholder="you@example.com">
+      <label>Password</label>
+      <input id="accountPassword" type="password" placeholder="Create a password">
+      <label id="confirmLabel">Confirm password</label>
+      <input id="accountConfirm" type="password" placeholder="Confirm password">
+      <button class="btn teal" id="accountSubmit">Continue</button>
+      <p id="accountMessage" class="message"></p>
+      <button class="text-button" id="switchAccount">Already have an account? Login</button>
+    </div>
+    <small class="small-note">Secure account registration will be connected in a later stage.</small>
+  </div>
+</div>
 
 <script src="script.js"></script>
 </body>
