@@ -1,176 +1,256 @@
 
 const $ = (id) => document.getElementById(id);
 
-const nicheEl = $("niche");
-const topicEl = $("topic");
-const generateBtn = $("generate");
-const resultsEl = $("results");
-const cardsEl = $("resultCards");
-const loadingEl = $("loading");
+let generationCount = 0;
+let lastTopics = [];
 
-const today = new Date().toISOString().slice(0, 10);
-const usageKey = "trendtube_usage_" + today;
+const FREE_LIMIT = 2;
+const PLUS_LIMIT = 7;
 
-let usage = Number(localStorage.getItem(usageKey) || 0);
+const countries = [
+"Afghanistan","Albania","Algeria","Andorra","Angola","Argentina",
+"Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain",
+"Bangladesh","Barbados","Belgium","Benin","Bolivia","Botswana",
+"Brazil","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon",
+"Canada","Chile","China","Colombia","Costa Rica","Croatia","Cuba",
+"Cyprus","Czechia","Denmark","Dominican Republic","Ecuador","Egypt",
+"Ethiopia","Finland","France","Gabon","Gambia","Georgia","Germany",
+"Ghana","Greece","Guinea","Guyana","Haiti","Hungary","Iceland",
+"India","Indonesia","Iran","Iraq","Ireland","Israel","Italy",
+"Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya",
+"Kuwait","Lebanon","Liberia","Libya","Madagascar","Malawi",
+"Malaysia","Mali","Malta","Mauritania","Mauritius","Mexico",
+"Morocco","Mozambique","Namibia","Nepal","Netherlands","New Zealand",
+"Niger","Nigeria","North Korea","North Macedonia","Norway","Oman",
+"Pakistan","Panama","Peru","Philippines","Poland","Portugal",
+"Qatar","Romania","Russia","Rwanda","Saudi Arabia","Senegal",
+"Serbia","Sierra Leone","Singapore","Slovakia","Slovenia","Somalia",
+"South Africa","South Korea","South Sudan","Spain","Sri Lanka",
+"Sudan","Sweden","Switzerland","Syria","Taiwan","Tanzania",
+"Thailand","Togo","Trinidad and Tobago","Tunisia","Turkey","Uganda",
+"Ukraine","United Arab Emirates","United Kingdom","United States",
+"Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia",
+"Zimbabwe","Antigua and Barbuda","Belarus","Belize","Bhutan",
+"Bosnia and Herzegovina","Brunei","Cabo Verde","Central African Republic",
+"Chad","Comoros","Democratic Republic of the Congo","Djibouti",
+"Dominica","El Salvador","Equatorial Guinea","Eritrea","Estonia",
+"Eswatini","Fiji","Grenada","Guatemala","Honduras","Kiribati",
+"Kyrgyzstan","Laos","Latvia","Lesotho","Liechtenstein","Lithuania",
+"Luxembourg","Maldives","Marshall Islands","Micronesia","Moldova",
+"Monaco","Mongolia","Montenegro","Myanmar","Nauru","Palau",
+"Palestine","Papua New Guinea","Paraguay","Samoa","San Marino",
+"Sao Tome and Principe","Seychelles","Solomon Islands","Suriname",
+"Tajikistan","Timor-Leste","Tonga","Turkmenistan","Tuvalu",
+"Vanuatu","Vatican City"
+];
 
-const ideaBank = {
-  Football: [
-    ["The football moment nobody expected", "This changed the game completely...", "football, soccer, footballnews, footballshorts"],
-    ["The biggest mistake in football history", "One decision changed everything...", "footballfacts, soccer, footballstories"],
-    ["When an underdog shocked the world", "Nobody thought they could win...", "footballhistory, underdog, soccer"],
-    ["The match that fans will never forget", "This game had everything...", "football, matchday, footballshorts"],
-    ["A football record that sounds impossible", "You probably didn't know this...", "footballrecords, footballfacts, soccer"]
-  ],
-  Gaming: [
-    ["The gaming secret most players miss", "Wait until you discover this...", "gaming, gamingshorts, gamer"],
-    ["The game challenge that seems impossible", "Almost nobody can complete this...", "gamingchallenge, gameplay, gaming"],
-    ["A gaming moment that shocked everyone", "Nobody expected this to happen...", "gamingmoments, gamer, shorts"]
-  ],
-  Comedy: [
-    ["The most unexpected everyday situation", "You won't see the ending coming...", "comedy, funnyvideos, shorts"],
-    ["When everything goes completely wrong", "This is too relatable...", "funny, comedyshorts, relatable"],
-    ["Things that only happen to you", "Why does this always happen?", "comedy, relatable, funny"]
-  ],
-  General: [
-    ["A surprising fact most people don't know", "You might find this hard to believe...", "facts, interestingfacts, shorts"],
-    ["The mystery that still confuses people", "The answer is stranger than you think...", "mystery, facts, curiosity"],
-    ["Something ordinary with an unusual story", "There is more to this than you think...", "didyouknow, facts, learning"]
-  ]
-};
+const niches = [
+"All Niches","Football","Basketball","Tennis","Boxing","UFC and MMA",
+"Cricket","Athletics","Formula 1","WWE","Sports News",
+"Football Transfers","Football Analysis","Gaming","Mobile Gaming",
+"PC Gaming","Console Gaming","Minecraft","Roblox","GTA","Fortnite",
+"eSports","Gaming News","Comedy","Memes","Entertainment",
+"Celebrity News","Celebrity Gossip","Movies","TV Shows","Nollywood",
+"Hollywood","Music","Music News","Reality Shows","Pop Culture",
+"Influencer News","Celebrity Lifestyle","Artificial Intelligence",
+"AI Tools","AI News","Robotics","Technology","Tech Reviews",
+"Gadgets","Smartphones","Apps","Software","Programming",
+"Cybersecurity","Science and Innovation","Business","Entrepreneurship",
+"Startups","Online Business","Digital Marketing","Making Money",
+"Personal Finance","Investing","Cryptocurrency","E-commerce",
+"Side Hustles","Career Development","Education","History","Geography",
+"Science","Mathematics","Psychology","Philosophy","General Knowledge",
+"Interesting Facts","Documentaries","Space and Astronomy",
+"Language Learning","Study Tips","Biography","Content Creation",
+"YouTube Growth","YouTube Tutorials","Video Editing","Graphic Design",
+"Photography","Animation","Filmmaking","Storytelling","Podcasting",
+"Social Media","Website Development","Fashion","Beauty","Skincare",
+"Food","Cooking","Travel","Fitness","Personal Development",
+"Productivity","Motivation","Relationships","Luxury Lifestyle",
+"Cars","Motorcycles","Real Estate","Architecture","Animals",
+"Wildlife","Nature","Environment","Religion","Culture",
+"Politics and Current Affairs","News","True Crime","Mystery",
+"Horror","Survival","DIY and Crafts","Gardening","Agriculture",
+"Product Reviews","ASMR","Kids and Family","Other / Custom Niche"
+];
 
-function getPlan() {
-  const selector = $("plan") || document.querySelector('[name="plan"]');
-  return selector && selector.value.toLowerCase().includes("plus")
-    ? "plus"
-    : "free";
+function setupSelectors() {
+  const countrySelect = $("countrySelect");
+  const nicheSelect = $("nicheSelect");
+
+  if (countrySelect) {
+    countrySelect.innerHTML = countries.map(country =>
+      `<option value="${country}">${country}</option>`
+    ).join("");
+    countrySelect.value = "Nigeria";
+  }
+
+  if (nicheSelect) {
+    nicheSelect.innerHTML = niches.map(niche =>
+      `<option value="${niche}">${niche}</option>`
+    ).join("");
+  }
+
+  const countrySearch = $("countrySearch");
+  if (countrySearch) {
+    countrySearch.addEventListener("input", () => {
+      const term = countrySearch.value.toLowerCase();
+      const filtered = countries.filter(c =>
+        c.toLowerCase().includes(term)
+      );
+
+      countrySelect.innerHTML = filtered.map(c =>
+        `<option value="${c}">${c}</option>`
+      ).join("");
+    });
+  }
 }
 
 function getLimit() {
-  return getPlan() === "plus" ? 5 : 2;
+  return localStorage.getItem("trendtubePlan") === "plus"
+    ? PLUS_LIMIT : FREE_LIMIT;
 }
 
-function getIdeasPerGeneration() {
-  return getPlan() === "plus" ? 7 : 2;
+function updateCounter() {
+  const counter = $("usageCounter");
+  if (!counter) return;
+
+  const remaining = Math.max(0, getLimit() - generationCount);
+  counter.textContent = `${remaining} generations remaining today`;
 }
 
-function updateUsage() {
-  let usageDisplay = $("usageDisplay");
+function makeTopics(niche, country, amount) {
+  const subject = niche === "All Niches" ? "YouTube trends" : niche;
 
-  if (!usageDisplay) {
-    usageDisplay = document.createElement("p");
-    usageDisplay.id = "usageDisplay";
-    usageDisplay.style.cssText =
-      "text-align:center;color:#f4c542;font-size:14px;margin:14px 0;";
-    generateBtn.insertAdjacentElement("afterend", usageDisplay);
-  }
+  const ideas = [
+    `The biggest ${subject} story people in ${country} are talking about`,
+    `What nobody tells you about ${subject}`,
+    `5 surprising facts about ${subject}`,
+    `The moment that changed ${subject} forever`,
+    `Why everyone is suddenly interested in ${subject}`,
+    `The truth behind the latest ${subject} debate`,
+    `What could happen next in ${subject}?`
+  ];
 
-  usageDisplay.textContent =
-    `${usage} of ${getLimit()} generations used today`;
+  return Array.from({length: amount}, (_, i) => ({
+    title: ideas[(generationCount * 2 + i) % ideas.length],
+    hook: [
+      "Wait until you hear what happened next.",
+      "Almost nobody noticed this detail.",
+      "This changes the whole story.",
+      "Here is what you need to know.",
+      "The ending might surprise you.",
+      "People are divided over this.",
+      "Let's break it down."
+    ][i % 7],
+    caption: `Let's talk about ${subject}. What do you think?`,
+    hashtags: `#${subject.replace(/[^a-z0-9]/gi,"")} #YouTube #${country.replace(/\s/g,"")}`
+  }));
 }
 
-function makeIdeas(count) {
-  const niche = nicheEl?.value || "General";
-  const bank = ideaBank[niche] || ideaBank.General;
-  const requestedTopic = topicEl?.value.trim();
+function renderTopics(topics) {
+  const results = $("results");
+  if (!results) return;
 
-  const shuffled = [...bank].sort(() => Math.random() - 0.5);
-  const ideas = [];
-
-  for (let i = 0; i < count; i++) {
-    const item = shuffled[i % shuffled.length];
-    const topic = requestedTopic
-      ? `${requestedTopic}: ${item[0]}`
-      : item[0];
-
-    ideas.push({
-      topic,
-      hook: item[1],
-      caption: `${topic}. Watch till the end and tell us what you think!`,
-      hashtags: "#" + item[2].split(",").join(" #")
-    });
-  }
-
-  return ideas;
+  results.innerHTML = topics.map((topic, index) => `
+    <article class="result-card">
+      <span class="badge">TOPIC ${index + 1}</span>
+      <h3>${escapeHTML(topic.title)}</h3>
+      <p><strong>Hook:</strong> ${escapeHTML(topic.hook)}</p>
+      <p><strong>Caption:</strong> ${escapeHTML(topic.caption)}</p>
+      <p><strong>Hashtags:</strong> ${escapeHTML(topic.hashtags)}</p>
+      <button class="copy-btn" onclick="copyTopic(${index})">Copy topic</button>
+    </article>
+  `).join("");
 }
 
-function renderIdeas(ideas) {
-  cardsEl.innerHTML = "";
-
-  ideas.forEach((idea, index) => {
-    const card = document.createElement("article");
-    card.style.cssText =
-      "background:#171717;border:1px solid #383838;border-radius:14px;padding:17px;margin:14px 0;";
-
-    const heading = document.createElement("h3");
-    heading.textContent = `IDEA ${index + 1}: ${idea.topic}`;
-    heading.style.color = "#ffca28";
-
-    const content = document.createElement("div");
-    content.style.cssText = "color:white;line-height:1.6;";
-
-    const hook = document.createElement("p");
-    hook.innerHTML = "<strong>HOOK</strong><br>";
-    hook.append(document.createTextNode(idea.hook));
-
-    const caption = document.createElement("p");
-    caption.innerHTML = "<strong>CAPTION</strong><br>";
-    caption.append(document.createTextNode(idea.caption));
-
-    const hashtags = document.createElement("p");
-    hashtags.innerHTML = "<strong>HASHTAGS</strong><br>";
-    hashtags.append(document.createTextNode(idea.hashtags));
-
-    content.append(hook, caption, hashtags);
-
-    const copyBtn = document.createElement("button");
-    copyBtn.textContent = "Copy this idea";
-    copyBtn.style.cssText =
-      "background:#ffca28;color:#111;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;margin-top:8px;";
-
-    copyBtn.addEventListener("click", async () => {
-      const text = `${idea.topic}\n\nHOOK:\n${idea.hook}\n\nCAPTION:\n${idea.caption}\n\nHASHTAGS:\n${idea.hashtags}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        copyBtn.textContent = "Copied!";
-      } catch {
-        copyBtn.textContent = "Copy unavailable";
-      }
-    });
-
-    card.append(heading, content, copyBtn);
-    cardsEl.appendChild(card);
-  });
-
-  if (resultsEl) resultsEl.style.display = "block";
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
 }
 
-generateBtn.addEventListener("click", () => {
-  updateUsage();
+function generateTopics() {
+  const niche = $("nicheSelect")?.value || "All Niches";
+  const country = $("countrySelect")?.value || "Nigeria";
 
-  if (usage >= getLimit()) {
-    alert(
-      getPlan() === "plus"
-        ? "You've used all your generations for today. Your limit resets tomorrow."
-        : "You've used your 2 free generations for today. TrendTube Plus offers 5 generations daily."
-    );
+  if (generationCount >= getLimit()) {
+    alert("You have reached today's generation limit. Upgrade to TrendTube Plus for more generations.");
     return;
   }
 
-  if (loadingEl) loadingEl.style.display = "block";
-  generateBtn.disabled = true;
+  const amount = localStorage.getItem("trendtubePlan") === "plus" ? 7 : 2;
 
-  setTimeout(() => {
-    const ideas = makeIdeas(getIdeasPerGeneration());
+  lastTopics = makeTopics(niche, country, amount);
+  generationCount++;
 
-    usage++;
-    localStorage.setItem(usageKey, String(usage));
+  renderTopics(lastTopics);
+  updateCounter();
 
-    renderIdeas(ideas);
-    updateUsage();
+  const results = $("results");
+  results?.scrollIntoView({behavior:"smooth", block:"start"});
+}
 
-    if (loadingEl) loadingEl.style.display = "none";
-    generateBtn.disabled = false;
-  }, 900);
+function copyTopic(index) {
+  const topic = lastTopics[index];
+  if (!topic) return;
+
+  const text = `${topic.title}\n\nHook: ${topic.hook}\nCaption: ${topic.caption}\nHashtags: ${topic.hashtags}`;
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Topic copied!"))
+    .catch(() => alert("Copy is unavailable in this browser."));
+}
+
+function regenerateTopics() {
+  if (!lastTopics.length) {
+    generateTopics();
+    return;
+  }
+
+  const niche = $("nicheSelect")?.value || "All Niches";
+  const country = $("countrySelect")?.value || "Nigeria";
+  const amount = lastTopics.length;
+
+  lastTopics = makeTopics(niche, country, amount);
+  renderTopics(lastTopics);
+}
+
+function openModal(id) {
+  $(id)?.classList.remove("hidden");
+}
+
+function closeModal(id) {
+  $(id)?.classList.add("hidden");
+}
+
+function showPlan() {
+  alert("TrendTube Plus account features will be connected when accounts and payments are added.");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupSelectors();
+  updateCounter();
+
+  $("generateBtn")?.addEventListener("click", generateTopics);
+  $("regenerateBtn")?.addEventListener("click", regenerateTopics);
+
+  document.querySelectorAll("[data-open-modal]").forEach(button => {
+    button.addEventListener("click", () =>
+      openModal(button.dataset.openModal)
+    );
+  });
+
+  document.querySelectorAll("[data-close-modal]").forEach(button => {
+    button.addEventListener("click", () =>
+      closeModal(button.dataset.closeModal)
+    );
+  });
 });
 
-updateUsage();
+window.copyTopic = copyTopic;
+window.generateTopics = generateTopics;
+window.regenerateTopics = regenerateTopics;
+window.showPlan = showPlan;
+window.openModal = openModal;
+window.closeModal = closeModal;
